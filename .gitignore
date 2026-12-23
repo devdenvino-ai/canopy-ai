@@ -1,5 +1,29 @@
+# Dependencies
 node_modules/
-.next/
+frontend/node_modules/
+
+# Build outputs
 dist/
 build/
+frontend/dist/
+frontend/build/
+.next/
+
+# Python
+.venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Environment & local files
+.env
+.env.local
+backend/.env
+frontend/.env
 *.log
+.DS_Store
