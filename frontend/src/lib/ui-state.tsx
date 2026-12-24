@@ -20,6 +20,11 @@ interface UIStateValue {
   closeCreateTribe: () => void;
   commandOpen: boolean;
   setCommandOpen: (open: boolean) => void;
+  copilotOpen: boolean;
+  copilotInitialPrompt: string | null;
+  openCopilot: (initialPrompt?: string) => void;
+  closeCopilot: () => void;
+  clearCopilotInitialPrompt: () => void;
 }
 
 const UIStateContext = createContext<UIStateValue | null>(null);
@@ -31,6 +36,8 @@ export function UIStateProvider({ children }: { children: React.ReactNode }) {
   const [createDeptOpen, setCreateDeptOpen] = useState(false);
   const [createTribeDeptId, setCreateTribeDeptId] = useState<string | null>(null);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [copilotOpen, setCopilotOpen] = useState(false);
+  const [copilotInitialPrompt, setCopilotInitialPrompt] = useState<string | null>(null);
 
   return (
     <UIStateContext.Provider
@@ -51,6 +58,14 @@ export function UIStateProvider({ children }: { children: React.ReactNode }) {
         closeCreateTribe: () => setCreateTribeDeptId(null),
         commandOpen,
         setCommandOpen,
+        copilotOpen,
+        copilotInitialPrompt,
+        openCopilot: (initialPrompt) => {
+          if (initialPrompt) setCopilotInitialPrompt(initialPrompt);
+          setCopilotOpen(true);
+        },
+        closeCopilot: () => setCopilotOpen(false),
+        clearCopilotInitialPrompt: () => setCopilotInitialPrompt(null),
       }}
     >
       {children}

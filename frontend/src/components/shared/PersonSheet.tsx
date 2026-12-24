@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { Level, OrgSnapshot, Person, Role, ScoredCandidate } from "@/lib/types";
 import { deptOf, personById, tribeOf } from "@/lib/org-helpers";
-import { useAssignRole, useDeletePerson, usePersonProposals, useUpdatePerson } from "@/lib/queries";
+import { useAIStatus, useAssignRole, useDeletePerson, usePersonAIAdvice, usePersonProposals, useUpdatePerson } from "@/lib/queries";
 import { useUIState } from "@/lib/ui-state";
 import { cn, LEVEL_LABELS } from "@/lib/utils";
 import {
@@ -134,6 +134,7 @@ function RoleAssignmentTab({
 }) {
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
+  const [contextNote, setContextNote] = useState("");
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedQ(q), 150);
@@ -142,11 +143,20 @@ function RoleAssignmentTab({
 
   const proposalsQuery = usePersonProposals(person.id, role, debouncedQ);
   const assignMutation = useAssignRole();
+  const aiStatusQuery = useAIStatus(true);
+  const adviceMutation = usePersonAIAdvice();
+
+  useEffect(() => {
+    adviceMutation.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [person.id, role]);
 
   const currentId = role === "mentor" ? person.mentorId : person.reviewerId;
   const current = personById(snapshot, currentId);
   const dept = deptOf(snapshot, person);
   const data = proposalsQuery.data;
+  const advice = adviceMutation.data;
+  const aiStatus = aiStatusQuery.data;
 
   const handleAssign = (targetId: string | null) => {
     assignMutation.mutate(
@@ -190,6 +200,94 @@ function RoleAssignmentTab({
           </>
         ) : (
           <span className="text-[13px] text-muted-foreground">Unassigned — pick a recommendation or search below</span>
+        )}
+      </div>
+
+      {/* Hybrid AI Advisor (Opt-in Google ADK) */}
+      <div className="rounded-lg border border-border bg-card p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <span className="text-[12.5px] font-semibold text-foreground">Hybrid AI Advisor</span>
+            <Badge variant="neutral" className="font-mono text-[10px]">
+              {aiStatus ? `${aiStatus.provider} · ${aiStatus.model}` : "ADK"}
+            </Badge>
+          </div>
+          <Button
+            size="xs"
+            variant="soft"
+            disabled={adviceMutation.isPending || proposalsQuery.isLoading}
+            onClick={() => adviceMutation.mutate({ personId: person.id, role, contextNote })}
+          >
+            <Sparkles className="h-3 w-3" />
+            {adviceMutation.isPending ? "Analyzing…" : advice ? "Re-analyze" : "Analyze matches"}
+          </Button>
+        </div>
+
+        <Input
+          value={contextNote}
+          onChange={(e) => setContextNote(e.target.value)}
+          placeholder="Optional context (e.g. timezone overlap, Staff growth, domain focus)…"
+          className="mt-2 h-8 text-[12px]"
+        />
+
+        {adviceMutation.isPending && (
+          <div className="mt-2.5 space-y-1.5">
+            <Skeleton className="h-3.5 w-2/3" />
+            <Skeleton className="h-3.5 w-full" />
+          </div>
+        )}
+
+        {advice && !adviceMutation.isPending && (
+          <div className="mt-2.5 space-y-2 rounded-md border border-border bg-secondary/40 p-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Badge variant={advice.mode === "hybrid_adk" ? "default" : "warning"}>
+                  {advice.mode === "hybrid_adk" ? "ADK Hybrid" : "Deterministic Fallback"}
+                </Badge>
+                <span className="text-[12.5px] font-semibold text-foreground">{advice.headline}</span>
+              </div>
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">{advice.latencyMs}ms</span>
+            </div>
+
+            <p className="text-[12px] leading-relaxed text-muted-foreground">{advice.rationale}</p>
+
+            {advice.semanticInsights.length > 0 && (
+              <div className="space-y-1 pt-0.5">
+                {advice.semanticInsights.slice(0, 2).map((ins) => (
+                  <div key={ins.candidateId} className="text-[11.5px] text-foreground/90">
+                    <span className="font-semibold">{ins.candidateName}:</span>{" "}
+                    <span className="text-muted-foreground">{ins.note}</span>
+                    {ins.adjacentSkills.length > 0 && (
+                      <span className="ml-1.5 inline-flex flex-wrap gap-1 align-middle">
+                        {ins.adjacentSkills.map((sk) => (
+                          <span key={sk} className="rounded bg-card px-1.5 py-0.5 text-[10px] font-medium text-primary border border-border">
+                            +{sk}
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {advice.tradeoffs.length > 0 && (
+              <p className="text-[11px] text-warning">{advice.tradeoffs.join(" · ")}</p>
+            )}
+
+            {advice.recommendedCandidateId && advice.recommendedCandidateId !== currentId && (
+              <div className="flex justify-end pt-0.5">
+                <Button
+                  size="xs"
+                  disabled={assignMutation.isPending}
+                  onClick={() => handleAssign(advice.recommendedCandidateId)}
+                >
+                  <UserPlus className="h-3 w-3" /> Assign {advice.recommendedCandidateName}
+                </Button>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
@@ -241,6 +339,23 @@ function RoleAssignmentTab({
               <Skeleton key={i} className="h-20 w-full rounded-lg" />
             ))}
           </div>
+        ) : proposalsQuery.isError ? (
+          <div className="rounded-lg border border-dashed border-destructive/40 bg-destructive/5 px-4 py-8 text-center">
+            <p className="text-sm font-medium text-foreground">Could not load policy recommendations</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {proposalsQuery.error instanceof Error
+                ? proposalsQuery.error.message
+                : "Failed to fetch ranked candidates."}
+            </p>
+            <Button
+              size="xs"
+              variant="outline"
+              className="mt-3"
+              onClick={() => proposalsQuery.refetch()}
+            >
+              Retry
+            </Button>
+          </div>
         ) : displayList.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border py-10 text-center">
             <p className="text-sm font-medium text-foreground">
@@ -270,7 +385,10 @@ function RoleAssignmentTab({
       {/* Policy footer */}
       {dept && (
         <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-[12px] text-muted-foreground">
-          <span className="truncate">{data?.ruleSummary ?? "Loading policy summary…"}</span>
+          <span className="truncate">
+            {data?.ruleSummary ??
+              (proposalsQuery.isError ? "Policy summary unavailable" : "Loading policy summary…")}
+          </span>
           <button
             type="button"
             onClick={() => onNavigateRules(dept.id, role)}

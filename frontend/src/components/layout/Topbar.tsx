@@ -1,5 +1,5 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { AlertCircle, Menu, Plus, Search } from "lucide-react";
+import { AlertCircle, Menu, Plus, Search, Sparkles } from "lucide-react";
 import type { OrgSnapshot } from "@/lib/types";
 import { useUIState } from "@/lib/ui-state";
 import { Button } from "@/components/ui/button";
@@ -43,7 +43,7 @@ export function Topbar({
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
-  const { setCommandOpen, setAddMemberOpen } = useUIState();
+  const { setCommandOpen, setAddMemberOpen, openCopilot } = useUIState();
 
   const meta =
     Object.entries(PAGE_META).find(([key]) => (key === "/" ? pathname === "/" : pathname.startsWith(key)))?.[1] ??
@@ -65,27 +65,32 @@ export function Topbar({
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           onClick={() => setCommandOpen(true)}
-          className="flex h-9 w-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-background text-[13px] text-muted-foreground transition-colors hover:border-input hover:text-foreground sm:w-52 sm:justify-start sm:px-3 lg:w-64"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-background text-[13px] text-muted-foreground transition-colors hover:border-input hover:text-foreground sm:w-44 sm:justify-start sm:px-3 xl:w-56"
           aria-label="Open command palette"
         >
           <Search className="h-3.5 w-3.5 shrink-0" />
-          <span className="hidden flex-1 text-left sm:inline">Search or jump to…</span>
+          <span className="hidden flex-1 text-left sm:inline">Search…</span>
           <kbd className="hidden rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline">
             ⌘K
           </kbd>
         </button>
 
-        <Separator orientation="vertical" className="hidden h-6 lg:block" />
+        <Button size="sm" variant="soft" onClick={() => openCopilot()} className="px-2.5">
+          <Sparkles className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">AI Copilot</span>
+        </Button>
+
+        <Separator orientation="vertical" className="hidden h-6 xl:block" />
 
         <Tip label={`Mentor coverage: ${mentorCoverage.covered} of ${mentorCoverage.eligible} eligible`}>
           <button
             type="button"
             onClick={() => navigate({ to: "/" })}
-            className="hidden cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-secondary lg:flex"
+            className="hidden cursor-pointer items-center gap-2 rounded-md px-1.5 py-1 transition-colors hover:bg-secondary xl:flex"
           >
             <CoverageRing pct={mentorCoverage.pct} size={32} stroke={3.5} showLabel={false} />
             <div className="text-left leading-tight">

@@ -5,6 +5,9 @@ description = "Enterprise Mentorship & Review Operations API"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",
+    "fastapi_otel_common @ git+https://github.com/devdenvino/fastapi_otel_common.git",
+    "google-adk>=1.0.0",
+    "litellm>=1.60.0",
     "uvicorn[standard]>=0.32.0",
     "sqlalchemy>=2.0.36",
     "psycopg[binary]>=3.2.0",

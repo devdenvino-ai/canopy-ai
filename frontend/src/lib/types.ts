@@ -148,3 +148,67 @@ export interface AutoMatchPreviewResponse {
   items: AutoMatchItem[];
   unmatchedCount: number;
 }
+
+export interface AIStatusResponse {
+  enabled: boolean;
+  provider: string;
+  model: string;
+  baseUrl?: string | null;
+  configured: boolean;
+  reachable: boolean;
+  modelReady: boolean;
+  availableModels: string[];
+  missingFields: string[];
+  detail: string;
+}
+
+export interface SemanticInsight {
+  candidateId: string;
+  candidateName: string;
+  adjacentSkills: string[];
+  note: string;
+}
+
+export interface AIAdviceResponse {
+  personId: string;
+  role: Role;
+  mode: "hybrid_adk" | "deterministic_fallback";
+  provider: string;
+  model: string;
+  latencyMs: number;
+  recommendedCandidateId: string | null;
+  recommendedCandidateName: string | null;
+  headline: string;
+  rationale: string;
+  semanticInsights: SemanticInsight[];
+  tradeoffs: string[];
+  ruleSummary: string;
+  relaxedAll: boolean;
+}
+
+export interface CopilotMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface ProposedAssignment {
+  personId: string;
+  personName: string;
+  role: Role;
+  targetId: string;
+  targetName: string;
+  currentHolderName: string | null;
+  score: number;
+  reason: string;
+}
+
+export interface AICopilotResponse {
+  mode: "hybrid_adk" | "deterministic_fallback";
+  provider: string;
+  model: string;
+  latencyMs: number;
+  reply: string;
+  toolsUsed: string[];
+  proposedAssignments: ProposedAssignment[];
+}
+

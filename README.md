@@ -64,4 +64,40 @@ cd frontend && npm run typecheck && npm run build
 - **Proposal Rules Studio (`/rules`)**: Per-department policy stacks (scoring weights + hard gates) with drag-free reorder, copy-from-department, visual weight bar, and live server-backed proposal simulation.
 - **Audit Activity Log (`/activity`)**: Searchable, tone- and category-filterable mutation history persisted in PostgreSQL.
 - **Auto-Match Engine**: Batch preview & atomic apply that tracks simulated mentor/reviewer capacity across open assignments.
+- **Hybrid AI (Google ADK + LiteLLM)**: Opt-in **AI Advisor** inside each member's slide-over and **Canopy AI Copilot** drawer with read-only PostgreSQL tools, semantic skill insights, rebalancing plans, human-in-the-loop approval, and deterministic fallback.
 - **Global Command Palette (`⌘K` / `Ctrl+K` / `/`)**: Instant navigation, person lookup, and quick actions.
+
+## Hybrid AI Setup (Google ADK)
+
+The backend uses `google-adk` + `litellm` and supports switching LLM providers via `.env` without changing code:
+
+### Local Ollama (default, \$0, CPU-friendly)
+
+```bash
+docker compose --profile ollama up -d ollama
+docker compose exec ollama ollama pull qwen2.5:3b
+```
+
+```env
+LLM_PROVIDER=ollama
+OLLAMA_BASE_URL=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen2.5:3b
+```
+
+### OpenRouter (free `:free` or paid models)
+
+```env
+LLM_PROVIDER=openrouter
+OPENROUTER_API_KEY=sk-or-v1-...
+OPENROUTER_MODEL=meta-llama/llama-3.3-70b-instruct:free
+```
+
+### Azure OpenAI
+
+```env
+LLM_PROVIDER=azure
+AZURE_OPENAI_API_KEY=...
+AZURE_OPENAI_ENDPOINT=https://your-resource.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT=gpt-4o-mini
+AZURE_OPENAI_API_VERSION=2024-10-21
+```

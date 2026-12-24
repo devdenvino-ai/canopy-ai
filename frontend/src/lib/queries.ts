@@ -2,8 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ApiError, apiFetch } from "./api";
 import type {
+  AIAdviceResponse,
+  AICopilotResponse,
+  AIStatusResponse,
   ActivityListResponse,
   AutoMatchPreviewResponse,
+  CopilotMessage,
   Department,
   DepartmentRules,
   OrgSnapshot,
@@ -386,3 +390,45 @@ export function useResetDemo() {
     onError: (err) => handleError(err, "Failed to reset workspace"),
   });
 }
+
+/* ─────────────────────────── Hybrid AI (Google ADK) ─────────────────────────── */
+
+export function useAIStatus(enabled = true) {
+  return useQuery({
+    queryKey: ["ai", "status"] as const,
+    queryFn: () => apiFetch<AIStatusResponse>("/ai/status"),
+    enabled,
+    staleTime: 15_000,
+  });
+}
+
+export function usePersonAIAdvice() {
+  return useMutation({
+    mutationFn: ({ personId, role, contextNote }: { personId: string; role: Role; contextNote?: string }) =>
+      apiFetch<AIAdviceResponse>(`/ai/advise/${personId}`, {
+        method: "POST",
+        body: JSON.stringify({ role, contextNote: contextNote?.trim() || null }),
+      }),
+    onError: (err) => handleError(err, "AI advisor request failed"),
+  });
+}
+
+export function useAICopilot() {
+  return useMutation({
+    mutationFn: ({
+      message,
+      history,
+      departmentId,
+    }: {
+      message: string;
+      history: CopilotMessage[];
+      departmentId?: string | null;
+    }) =>
+      apiFetch<AICopilotResponse>("/ai/copilot", {
+        method: "POST",
+        body: JSON.stringify({ message, history, departmentId: departmentId ?? null }),
+      }),
+    onError: (err) => handleError(err, "AI Copilot request failed"),
+  });
+}
+
