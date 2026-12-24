@@ -73,7 +73,7 @@ const activityRoute = createRoute({
   component: ActivityPage,
 });
 
-const routeTree = rootRoute.addChildren([
+export const routeTree = rootRoute.addChildren([
   organizationRoute,
   membersRoute,
   relationshipsRoute,

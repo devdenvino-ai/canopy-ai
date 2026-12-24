@@ -30,7 +30,7 @@ import {
 import { LevelBadge } from "@/components/shared/primitives";
 
 export function CommandPalette({ snapshot }: { snapshot: OrgSnapshot }) {
-  const { commandOpen, setCommandOpen, openPerson, setAddMemberOpen, openAutoMatch, setCreateDeptOpen } = useUIState();
+  const { commandOpen, setCommandOpen, openPerson, setAddMemberOpen, openAutoMatch, setCreateDeptOpen, openCopilot } = useUIState();
   const { resolvedTheme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
@@ -62,6 +62,10 @@ export function CommandPalette({ snapshot }: { snapshot: OrgSnapshot }) {
         <CommandEmpty>No results found.</CommandEmpty>
 
         <CommandGroup heading="Quick Actions">
+          <CommandItem onSelect={() => run(() => openCopilot())}>
+            <Sparkles className="h-4 w-4 text-primary" />
+            <span>Open AI Copilot (Google ADK)</span>
+          </CommandItem>
           <CommandItem onSelect={() => run(() => setAddMemberOpen(true))}>
             <UserPlus className="h-4 w-4 text-primary" />
             <span>Add new member</span>

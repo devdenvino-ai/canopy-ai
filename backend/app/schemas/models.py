@@ -333,3 +333,81 @@ class SnapshotResponse(CamelModel):
 class HealthResponse(CamelModel):
     status: str
     database: str
+
+
+# ─────────────────────── Hybrid AI (Google ADK) ───────────────────────
+
+
+class AIStatusResponse(CamelModel):
+    enabled: bool
+    provider: str
+    model: str
+    base_url: str | None = None
+    configured: bool
+    reachable: bool
+    model_ready: bool
+    available_models: list[str] = Field(default_factory=list)
+    missing_fields: list[str] = Field(default_factory=list)
+    detail: str
+
+
+class AIAdviceRequest(CamelModel):
+    role: Role = "mentor"
+    context_note: str | None = Field(default=None, max_length=500)
+
+
+class SemanticInsightSchema(CamelModel):
+    candidate_id: str
+    candidate_name: str
+    adjacent_skills: list[str] = Field(default_factory=list)
+    note: str
+
+
+class AIAdviceResponse(CamelModel):
+    person_id: str
+    role: Role
+    mode: Literal["hybrid_adk", "deterministic_fallback"]
+    provider: str
+    model: str
+    latency_ms: int
+    recommended_candidate_id: str | None = None
+    recommended_candidate_name: str | None = None
+    headline: str
+    rationale: str
+    semantic_insights: list[SemanticInsightSchema] = Field(default_factory=list)
+    tradeoffs: list[str] = Field(default_factory=list)
+    rule_summary: str
+    relaxed_all: bool
+
+
+class CopilotMessageSchema(CamelModel):
+    role: Literal["user", "assistant"]
+    content: str
+
+
+class AICopilotRequest(CamelModel):
+    message: str = Field(min_length=1, max_length=1200)
+    history: list[CopilotMessageSchema] = Field(default_factory=list)
+    department_id: str | None = None
+
+
+class ProposedAssignmentSchema(CamelModel):
+    person_id: str
+    person_name: str
+    role: Role
+    target_id: str
+    target_name: str
+    current_holder_name: str | None = None
+    score: int
+    reason: str
+
+
+class AICopilotResponse(CamelModel):
+    mode: Literal["hybrid_adk", "deterministic_fallback"]
+    provider: str
+    model: str
+    latency_ms: int
+    reply: str
+    tools_used: list[str] = Field(default_factory=list)
+    proposed_assignments: list[ProposedAssignmentSchema] = Field(default_factory=list)
+

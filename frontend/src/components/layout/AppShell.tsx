@@ -8,6 +8,7 @@ import { Topbar } from "./Topbar";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AICopilotSheet } from "@/components/shared/AICopilotSheet";
 import { AutoMatchDialog } from "@/components/shared/AutoMatchDialog";
 import { OrgEntityDialogs } from "@/components/shared/OrgEntityDialogs";
 import { PersonFormDialog } from "@/components/shared/PersonFormDialog";
@@ -78,6 +79,7 @@ export function AppShell() {
       </div>
 
       <CommandPalette snapshot={snapshot} />
+      <AICopilotSheet />
       <PersonSheet snapshot={snapshot} />
       <PersonFormDialog snapshot={snapshot} />
       <OrgEntityDialogs snapshot={snapshot} />

@@ -17,6 +17,16 @@ services:
       timeout: 3s
       retries: 10
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: canopy-ollama
+    profiles: ["ollama"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - canopy_ollama:/root/.ollama
+
   backend:
     build:
       context: ./backend
@@ -29,6 +39,21 @@ services:
       DATABASE_URL: postgresql+psycopg://canopy:canopy@db:5432/canopy
       CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
       AUTO_SEED: "true"
+      LLM_ENABLED: "${LLM_ENABLED:-true}"
+      LLM_PROVIDER: "${LLM_PROVIDER:-ollama}"
+      LLM_TIMEOUT_SECONDS: "${LLM_TIMEOUT_SECONDS:-90}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-http://ollama:11434}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-qwen2.5:3b}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      OPENROUTER_BASE_URL: "${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}"
+      OPENROUTER_MODEL: "${OPENROUTER_MODEL:-meta-llama/llama-3.3-70b-instruct:free}"
+      AZURE_OPENAI_API_KEY: "${AZURE_OPENAI_API_KEY:-}"
+      AZURE_OPENAI_ENDPOINT: "${AZURE_OPENAI_ENDPOINT:-}"
+      AZURE_OPENAI_DEPLOYMENT: "${AZURE_OPENAI_DEPLOYMENT:-}"
+      AZURE_OPENAI_API_VERSION: "${AZURE_OPENAI_API_VERSION:-2024-10-21}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-}"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_MODEL: "${LLM_MODEL:-}"
     ports:
       - "8000:8000"
     command: >
@@ -46,3 +71,4 @@ services:
 
 volumes:
   canopy_pgdata:
+  canopy_ollama:

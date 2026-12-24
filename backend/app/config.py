@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -20,6 +22,31 @@ class Settings(BaseSettings):
         "http://localhost:5173",
     ]
     auto_seed: bool = True
+
+    # Hybrid AI (Google ADK + LiteLLM)
+    llm_enabled: bool = True
+    llm_provider: Literal["ollama", "openrouter", "azure", "openai_compatible"] = "ollama"
+    llm_timeout_seconds: int = 90
+
+    # Local Ollama (default)
+    ollama_base_url: str = "http://127.0.0.1:11434"
+    ollama_model: str = "qwen2.5:3b"
+
+    # OpenRouter
+    openrouter_api_key: str | None = None
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_model: str = "meta-llama/llama-3.3-70b-instruct:free"
+
+    # Azure OpenAI
+    azure_openai_api_key: str | None = None
+    azure_openai_endpoint: str | None = None
+    azure_openai_deployment: str | None = None
+    azure_openai_api_version: str = "2024-10-21"
+
+    # OpenAI-compatible gateway / vLLM
+    llm_base_url: str | None = None
+    llm_api_key: str | None = None
+    llm_model: str | None = None
 
     @field_validator("cors_origins", mode="before")
     @classmethod
